@@ -82,6 +82,7 @@ private:
     QVariantMap buildResultMap(const QImage &sourceImage, const QRect &rect,
                                const QString &rawText, const QString &format);
     void pushHistory(const QVariantMap &result);
+    void releaseUnusedThumbnails();
     void setState(const QString &next);
     void setError(const QString &message);
 

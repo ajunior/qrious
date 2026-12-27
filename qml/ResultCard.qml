@@ -89,6 +89,7 @@ Rectangle {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: root.titleText
                     elide: Text.ElideRight
@@ -130,6 +131,7 @@ Rectangle {
                     visible: root.showRaw || root.kind === "text"
 
                     Text {
+                        textFormat: Text.PlainText
                         text: root.showRaw ? qsTr("RAW PAYLOAD") : qsTr("CONTENT")
                         font.family: Theme.fontFamily
                         font.pixelSize: 10
@@ -147,6 +149,7 @@ Rectangle {
 
                         TextEdit {
                             id: rawEdit
+                            textFormat: TextEdit.PlainText
                             anchors.fill: parent
                             anchors.margins: 10
                             text: root.rawText
@@ -167,6 +170,7 @@ Rectangle {
                     visible: !root.showRaw && root.kind === "link"
 
                     Text {
+                        textFormat: Text.PlainText
                         text: qsTr("DESTINATION URL")
                         font.family: Theme.fontFamily
                         font.pixelSize: 10
@@ -184,6 +188,7 @@ Rectangle {
 
                         TextEdit {
                             id: urlEdit
+                            textFormat: TextEdit.PlainText
                             anchors.fill: parent
                             anchors.margins: 10
                             text: String(root.result.url ?? "")
@@ -205,6 +210,7 @@ Rectangle {
 
                         Text {
                             id: warnText
+                            textFormat: Text.PlainText
                             anchors.fill: parent
                             anchors.margins: 8
                             wrapMode: Text.WordWrap
@@ -216,6 +222,7 @@ Rectangle {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: qsTr("Links are never opened automatically.")
                         font.family: Theme.fontFamily
@@ -236,6 +243,7 @@ Rectangle {
                         visible: String(root.result.account ?? "") !== ""
 
                         Text {
+                            textFormat: Text.PlainText
                             text: qsTr("ACCOUNT")
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
@@ -252,6 +260,7 @@ Rectangle {
                             border.width: 1
 
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.fill: parent
                                 anchors.leftMargin: 10
                                 anchors.rightMargin: 10
@@ -270,6 +279,7 @@ Rectangle {
                         spacing: 4
 
                         Text {
+                            textFormat: Text.PlainText
                             text: qsTr("SECRET KEY")
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
@@ -292,6 +302,7 @@ Rectangle {
                                 spacing: 8
 
                                 Text {
+                                    textFormat: Text.PlainText
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                     text: root.secretRevealed
@@ -317,6 +328,7 @@ Rectangle {
                         spacing: 4
 
                         Text {
+                            textFormat: Text.PlainText
                             text: qsTr("PARAMETERS")
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
@@ -333,6 +345,7 @@ Rectangle {
                             border.width: 1
 
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.fill: parent
                                 anchors.leftMargin: 10
                                 anchors.rightMargin: 10
@@ -361,6 +374,7 @@ Rectangle {
                     visible: !root.showRaw && root.kind === "wifi"
 
                     Text {
+                        textFormat: Text.PlainText
                         text: qsTr("SECURITY: %1").arg(String(root.result.security ?? "WPA"))
                         font.family: Theme.fontFamily
                         font.pixelSize: 10
@@ -384,6 +398,7 @@ Rectangle {
                             spacing: 8
 
                             Text {
+                                textFormat: Text.PlainText
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                                 text: root.secretRevealed
@@ -411,6 +426,7 @@ Rectangle {
                     visible: !root.showRaw && root.kind === "email"
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         visible: String(root.result.subject ?? "") !== ""
                         text: qsTr("Subject: %1").arg(String(root.result.subject ?? ""))
@@ -422,6 +438,7 @@ Rectangle {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         visible: String(root.result.body ?? "") !== ""
                         text: String(root.result.body ?? "")
@@ -439,6 +456,7 @@ Rectangle {
                     visible: !root.showRaw && root.kind === "vcard"
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         visible: String(root.result.organization ?? "") !== ""
                         text: qsTr("Organization: %1").arg(String(root.result.organization ?? ""))
@@ -447,6 +465,7 @@ Rectangle {
                         color: Theme.textSecondary
                     }
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         visible: String(root.result.phone ?? "") !== ""
                         text: qsTr("Phone: %1").arg(String(root.result.phone ?? ""))
@@ -455,6 +474,7 @@ Rectangle {
                         color: Theme.textPrimary
                     }
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         visible: String(root.result.email ?? "") !== ""
                         text: qsTr("Email: %1").arg(String(root.result.email ?? ""))

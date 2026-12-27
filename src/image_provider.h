@@ -3,6 +3,7 @@
 #include <QHash>
 #include <QImage>
 #include <QMutex>
+#include <QSet>
 #include <QQuickImageProvider>
 #include <QString>
 
@@ -16,7 +17,8 @@ public:
 
     void setCapture(const QImage &image);
     QString storeThumbnail(const QImage &thumb);
-    void clearThumbnails();
+    // Drops every thumbnail whose URL is not in urls.
+    void retainThumbnails(const QSet<QString> &urls);
 
     QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override;
 

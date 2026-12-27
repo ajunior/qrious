@@ -64,6 +64,7 @@ ColumnLayout {
                         color: FreesbeeTheme.honey
 
                         Text {
+                            textFormat: Text.PlainText
                             anchors.centerIn: parent
                             text: String(box.index + 1)
                             font.family: Theme.fontFamily
@@ -84,6 +85,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         text: qsTr("%1 QR codes found — click one to inspect").arg(root.results.length)
         font.family: Theme.fontFamily
@@ -127,6 +129,7 @@ ColumnLayout {
                     color: FreesbeeTheme.honey
 
                     Text {
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: String(rowCard.index + 1)
                         font.family: Theme.fontFamily
@@ -154,6 +157,7 @@ ColumnLayout {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: String(rowCard.modelData.subtitle ?? rowCard.modelData.title ?? "")
                         elide: Text.ElideRight

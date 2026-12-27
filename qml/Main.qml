@@ -17,6 +17,7 @@ FreesbeeWindow {
     minimumHeight: 440
     visible: true
     title: qsTr("QRious")
+    menus: view.menus
 
     function closeOverlay() {
         if (window.activeOverlay) {

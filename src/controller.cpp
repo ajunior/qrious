@@ -4,6 +4,7 @@
 #include "parser/payload.h"
 
 #include <QClipboard>
+#include <QSet>
 #include <QDesktopServices>
 #include <QGuiApplication>
 #include <QTimer>
@@ -186,6 +187,7 @@ void Controller::processDecodedImage(const QImage &image)
     if (detections.isEmpty()) {
         m_multiResults.clear();
         emit multiResultsChanged();
+        releaseUnusedThumbnails();
         setState(QStringLiteral("empty_scan"));
         return;
     }
@@ -221,6 +223,7 @@ void Controller::processDecodedImage(const QImage &image)
 
     m_multiResults = std::move(list);
     emit multiResultsChanged();
+    releaseUnusedThumbnails();
     setState(QStringLiteral("multi"));
 }
 
@@ -314,8 +317,6 @@ void Controller::clearHistory()
 {
     m_history.clear();
     m_activeHistoryIndex = -1;
-    if (m_imageProvider)
-        m_imageProvider->clearThumbnails();
     emit historyChanged();
     emit activeHistoryIndexChanged();
 
@@ -324,6 +325,25 @@ void Controller::clearHistory()
         emit currentResultChanged();
         setState(QStringLiteral("ready"));
     }
+    releaseUnusedThumbnails();
+}
+
+// Thumbnails live as long as the history, the current result or the list of
+// codes on screen shows them: nothing piles up over a long session.
+void Controller::releaseUnusedThumbnails()
+{
+    if (!m_imageProvider)
+        return;
+    QSet<QString> used;
+    const auto add = [&used](const QVariantMap &result) {
+        used.insert(result.value(QStringLiteral("thumbUrl")).toString());
+    };
+    add(m_currentResult);
+    for (const QVariant &item : std::as_const(m_history))
+        add(item.toMap());
+    for (const QVariant &item : std::as_const(m_multiResults))
+        add(item.toMap());
+    m_imageProvider->retainThumbnails(used);
 }
 
 void Controller::pushHistory(const QVariantMap &result)
@@ -343,6 +363,7 @@ void Controller::pushHistory(const QVariantMap &result)
     m_activeHistoryIndex = 0;
     emit historyChanged();
     emit activeHistoryIndexChanged();
+    releaseUnusedThumbnails();
 }
 
 void Controller::copyText(const QString &text)

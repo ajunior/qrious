@@ -125,6 +125,7 @@ Window {
                 spacing: 12
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Drag around a QR code · Press Esc to cancel")
                     font.family: Theme.fontFamily
@@ -142,6 +143,7 @@ Window {
 
                     Text {
                         id: cancelText
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: qsTr("Cancel")
                         font.family: Theme.fontFamily

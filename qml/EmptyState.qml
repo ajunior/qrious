@@ -31,6 +31,7 @@ Rectangle {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             text: root.scanState === "capturing"  ? qsTr("Scanning screen…")
@@ -44,6 +45,7 @@ Rectangle {
         }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
@@ -78,6 +80,7 @@ Rectangle {
 
                     Text {
                         id: spaceKey
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: qsTr("Space")
                         font.family: Theme.fontFamilyMono
@@ -87,6 +90,7 @@ Rectangle {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Scan Screen")
                     font.family: Theme.fontFamily
@@ -108,6 +112,7 @@ Rectangle {
 
                     Text {
                         id: shiftKey
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: qsTr("Shift+Space")
                         font.family: Theme.fontFamilyMono
@@ -117,6 +122,7 @@ Rectangle {
                 }
 
                 Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Region")
                     font.family: Theme.fontFamily

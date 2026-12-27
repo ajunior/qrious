@@ -145,6 +145,7 @@ Item {
                 Layout.fillWidth: true
 
                 Text {
+                    textFormat: Text.PlainText
                     text: qsTr("Recent this session")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.textXs
@@ -155,6 +156,7 @@ Item {
                 Item { Layout.fillWidth: true }
 
                 Text {
+                    textFormat: Text.PlainText
                     text: qsTr("Clear")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.textXs
@@ -201,6 +203,7 @@ Item {
 
                             Text {
                                 id: chipText
+                                textFormat: Text.PlainText
                                 anchors.centerIn: parent
                                 text: String(chip.modelData.title ?? "")
                                 elide: Text.ElideRight
@@ -229,6 +232,7 @@ Item {
             spacing: 8
 
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: root.controller.history.length === 0
                       ? qsTr("Stateless — scanned codes clear on quit.")
@@ -255,6 +259,7 @@ Item {
                     }
 
                     Text {
+                        textFormat: Text.PlainText
                         anchors.verticalCenter: parent.verticalCenter
                         text: qsTr("About")
                         font.family: Theme.fontFamily
@@ -305,6 +310,7 @@ Item {
             }
 
             Text {
+                textFormat: Text.PlainText
                 text: root.toastText
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.textXs

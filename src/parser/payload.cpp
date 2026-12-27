@@ -124,7 +124,9 @@ bool parseLink(std::string_view trimmed, ParsedPayload &result)
 
     const std::size_t schemeEnd = isHttps ? 8 : 7;
     const auto rest = trimmed.substr(schemeEnd);
-    const auto pathStart = rest.find_first_of("/?#");
+    // Browsers treat '\\' like '/', so it ends the host too: otherwise
+    // "https://evil.com\\@bank.com" would show bank.com and open evil.com.
+    const auto pathStart = rest.find_first_of("/?#\\");
     const auto authority = (pathStart == std::string_view::npos) ? rest : rest.substr(0, pathStart);
     if (authority.empty())
         return false;

@@ -40,6 +40,12 @@ void testLinks()
     CHECK(tricky.link.hasUserInfo);
     CHECK(tricky.link.isPunycode);
     CHECK(tricky.link.host == "xn--80ak6aa92e.com");
+
+    // A browser opens evil.com here: the host shown must be the same.
+    const auto backslash = qrious::parsePayload("https://evil.com\\@bank.com/login");
+    CHECK(backslash.kind == qrious::PayloadKind::Link);
+    CHECK(backslash.link.host == "evil.com");
+    CHECK(!backslash.link.hasUserInfo);
 }
 
 void testOtpAuth()

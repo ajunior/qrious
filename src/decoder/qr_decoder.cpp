@@ -59,12 +59,23 @@ QList<QrDetection> QrDecoder::decode(const QImage &image)
         results.append(std::move(det));
     }
 
-    // Order top-to-bottom, then left-to-right for predictable numbering.
+    // Number them in reading order: rows top to bottom (codes whose tops are
+    // within 40 px of the row's first share it), each row left to right. A
+    // tolerance inside the sort comparator would not be a strict weak
+    // ordering, which std::sort needs.
     std::sort(results.begin(), results.end(), [](const QrDetection &a, const QrDetection &b) {
-        if (std::abs(a.boundingRect.y() - b.boundingRect.y()) > 40)
-            return a.boundingRect.y() < b.boundingRect.y();
-        return a.boundingRect.x() < b.boundingRect.x();
+        return a.boundingRect.y() < b.boundingRect.y();
     });
+    for (auto row = results.begin(); row != results.end();) {
+        const int top = row->boundingRect.y();
+        const auto end = std::find_if(row, results.end(), [top](const QrDetection &d) {
+            return d.boundingRect.y() - top > 40;
+        });
+        std::sort(row, end, [](const QrDetection &a, const QrDetection &b) {
+            return a.boundingRect.x() < b.boundingRect.x();
+        });
+        row = end;
+    }
 
     return results;
 }

@@ -23,10 +23,16 @@ QString QriousImageProvider::storeThumbnail(const QImage &thumb)
     return QStringLiteral("image://qrious/thumb/%1").arg(key);
 }
 
-void QriousImageProvider::clearThumbnails()
+void QriousImageProvider::retainThumbnails(const QSet<QString> &urls)
 {
     QMutexLocker lock(&m_mutex);
-    m_thumbs.clear();
+    const QString prefix = QStringLiteral("image://qrious/thumb/");
+    for (auto it = m_thumbs.begin(); it != m_thumbs.end();) {
+        if (urls.contains(prefix + it.key()))
+            ++it;
+        else
+            it = m_thumbs.erase(it);
+    }
 }
 
 QImage QriousImageProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)

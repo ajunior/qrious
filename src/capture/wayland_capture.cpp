@@ -56,7 +56,11 @@ bool WaylandCapture::captureWithGrim()
         emit captured(image);
     });
 
-    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError) {
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError error) {
+        // Only a failed start ends here: a crash also emits finished(), which
+        // already reports it (once).
+        if (error != QProcess::FailedToStart)
+            return;
         const QString err = proc->errorString();
         proc->deleteLater();
         emit failed(tr("Could not start grim: %1").arg(err));
