@@ -151,6 +151,11 @@ jobs:
           version: 6.11.2
           arch: win64_msvc2022_64
           cache: true
+          # Qt moved its Windows metadata at 6.11 (qt6_611N/qt6_611N/ became
+          # qt6_611N_msvc2022_64/) and aqtinstall 3.3.0 still asks for the old
+          # path. Pinned to the commit with the fix, as in qub; drop it once
+          # aqtinstall 3.4.0 is on PyPI.
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@16db45a'
 
       - name: Configure and build
         env:

@@ -50,7 +50,8 @@ qrious/
 
 ## Dependencies
 
-Qt 6.5+, CMake 3.21+, Ninja and a C++17 compiler.
+Qt 6.5+, CMake 3.21+, Ninja and a C++17 compiler. On macOS, QRious needs
+macOS 14 or later (it captures the screen with ScreenCaptureKit).
 
 On FreeBSD:
 

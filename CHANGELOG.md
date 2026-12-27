@@ -21,7 +21,7 @@ to an existing feature), **Fix** (bug fix), **Break** (breaking change), **Docs*
 - **New** Command-line interface (`--scan`, `--region`, `--stdout`, and passing
   an image file path)
 - **New** Screen capture backends for Wayland (`grim` on wlroots/Freesbee and
-  `xdg-desktop-portal` on GNOME/KDE), X11, Windows and macOS, built with
-  `Freesbee.UI` (Qt 6 + Mahina) and `zxing-cpp`
+  `xdg-desktop-portal` on GNOME/KDE), X11, Windows and macOS 14+
+  (ScreenCaptureKit), built with `Freesbee.UI` (Qt 6 + Mahina) and `zxing-cpp`
 - **New** Brazilian Portuguese translation, and an offline help page (English
   and Portuguese) that **F1** opens in Freesbee's Help app

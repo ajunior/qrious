@@ -491,19 +491,14 @@
 <context>
     <name>qrious::MacOSCapture</name>
     <message>
-        <location filename="../src/capture/macos_capture.mm" line="+11"/>
+        <location filename="../src/capture/macos_capture.mm" line="+62"/>
         <source>Screen Recording permission is required. Enable QRious in System Settings → Privacy &amp; Security → Screen Recording, then try again.</source>
         <translation>É preciso permitir a Gravação de Tela. Ative o QRious em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela e tente de novo.</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+6"/>
         <source>Could not capture the main display.</source>
         <translation>Não foi possível capturar a tela principal.</translation>
-    </message>
-    <message>
-        <location line="+28"/>
-        <source>Could not convert captured macOS display image.</source>
-        <translation>Não foi possível converter a imagem capturada da tela do macOS.</translation>
     </message>
 </context>
 <context>

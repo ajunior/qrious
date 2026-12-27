@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
+# macOS 14 is the first with ScreenCaptureKit's screenshot API, which the
+# capture backend needs (the older CGDisplayCreateImage is gone from the SDK).
+set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Oldest macOS QRious runs on")
 project(qrious VERSION 0.45.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -96,6 +99,7 @@ if(APPLE)
         src/capture/macos_capture.h
         src/capture/macos_capture.mm
     )
+    set_source_files_properties(src/capture/macos_capture.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 elseif(UNIX)
     list(APPEND QRIOUS_SOURCES
         src/capture/wayland_capture.h
@@ -167,6 +171,8 @@ if(APPLE)
     target_link_libraries(qrious PRIVATE
         "-framework CoreGraphics"
         "-framework CoreFoundation"
+        "-framework Foundation"
+        "-framework ScreenCaptureKit"
     )
 endif()
 

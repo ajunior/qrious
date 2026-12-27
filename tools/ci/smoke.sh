@@ -63,7 +63,10 @@ run_gui() {
     dir="$shots/$name"
     mkdir -p "$dir"
     log="$dir/output.log"
-    if ! FREESBEE_SCREENSHOT="$dir" run_timed 60 "$bin" "$@" >"$log" 2>&1; then
+    # Through env, not "VAR=value run_timed": FreeBSD's sh does not pass an
+    # assignment in front of a shell function on to the commands it runs, so
+    # the app never saw FREESBEE_SCREENSHOT and ran until the timeout.
+    if ! run_timed 60 env FREESBEE_SCREENSHOT="$dir" "$bin" "$@" >"$log" 2>&1; then
         echo "FAIL $name: exited with an error"; cat "$log"; failed=1; return
     fi
     if grep -Eq "$errors" "$log"; then
