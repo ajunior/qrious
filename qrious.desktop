@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=QRious
+GenericName=QR Code Reader
+Comment=Read QR codes on your screen, without reaching for your phone
+Exec=qrious
+Icon=qrious
+Terminal=false
+Categories=Utility;
+Keywords=qr;qrcode;scan;scanner;barcode;totp;link;

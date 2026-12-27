@@ -1,0 +1,106 @@
+# QRious
+
+> Read QR codes on your screen, without reaching for your phone.
+
+Have you ever been in a situation where a website, document or presentation
+puts a QR code on your screen (a link, a 2FA setup code, a Wi-Fi network) and
+your phone is in another room, or it just feels silly to pick it up to read
+something that is already in front of you?
+
+QRious (pronounced "curious") reads QR codes directly off the screen. You can
+scan the whole screen at once or draw a box around a specific code. When a
+single code is found it opens right away; when more than one is visible, it
+highlights all of them so you can pick the one you want.
+
+It understands common formats (links, `otpauth://` URIs, Wi-Fi networks, email
+addresses and vCards) and lets you switch to the raw text at any time. Links are
+never opened automatically.
+
+QRious is not an OTP vault or a password manager, and it does not write anything
+to disk. Whatever you scan stays in memory for the current session and is gone
+when you close the window.
+
+It is built as a first-class app for
+[Freesbee](https://github.com/freesbee-desktop/freesbee) on FreeBSD, using
+`Freesbee.UI`, and also targets Linux, macOS and Windows.
+
+![QRious ready to scan and displaying a decoded link](docs/screenshots/qrious.png)
+
+## Layout
+
+```
+qrious/
+├── CMakeLists.txt          # Qt 6, FreesbeeUI, zxing-cpp
+├── qrious.desktop          # desktop entry for the app grid
+├── assets/icons/           # app icon (qrious.svg) and symbolic icon
+├── src/
+│   ├── main.cpp            # CLI options and Qt/FreesbeeUI startup
+│   ├── controller.h/.cpp   # bridge between QML, capture, decoder and parser
+│   ├── image_provider.*    # serves captured frames and QR crops to QML
+│   ├── parser/             # payload parser (links, otpauth, Wi-Fi, vCard, text)
+│   ├── decoder/            # zxing-cpp wrapper
+│   └── capture/            # screen capture backends (Wayland, X11/Windows, macOS)
+├── qml/                    # Freesbee.UI views
+├── tools/ci/               # offscreen smoke test run by CI
+├── docs/screenshots/       # screenshots for the README
+└── tests/                  # unit tests and QR fixture for the parser/CLI
+```
+
+## Dependencies
+
+Qt 6.5+, CMake 3.21+, Ninja and a C++17 compiler.
+
+On FreeBSD:
+
+```sh
+pkg install cmake ninja git qt6-base qt6-declarative zxing-cpp grim
+```
+
+CMake uses a system `zxing-cpp` if installed and fetches it with FetchContent
+otherwise. `FreesbeeUI` (and Mahina) are fetched automatically as well; pass
+`-DFETCHCONTENT_SOURCE_DIR_FREESBEE=/path/to/freesbee` and
+`-DFETCHCONTENT_SOURCE_DIR_MAHINA=/path/to/mahina` to build against local
+checkouts.
+
+On Wayland, wlroots compositors such as `labwc` (Freesbee's compositor) use
+`grim`; GNOME and KDE fall back to `xdg-desktop-portal` when `Qt6::DBus` is
+available. Direct `zwlr_screencopy_v1` support is planned so `grim` is not
+needed.
+
+## Building
+
+```sh
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+## Running
+
+Start `qrious` on its own to open the window, then click **Scan Screen**
+(`Space`) or **Select Region** (`Shift+Space`).
+
+It also accepts a few command-line options:
+
+```sh
+qrious --scan                      # scan the screen immediately on launch
+qrious --region                    # start directly in region selection
+qrious path/to/image.png           # decode an image file in the window
+qrious --stdout --scan             # print decoded on-screen QR code(s) and exit
+qrious --stdout path/to/image.png  # print decoded QR code(s) from a file and exit
+```
+
+Because it calls `Freesbee::prepareEngine`, setting `FREESBEE_SCREENSHOT=<dir>`
+saves the window as a PNG and exits, just like other Freesbee apps:
+
+```sh
+QT_QPA_PLATFORM=offscreen FREESBEE_SCREENSHOT=shots ./build/qrious
+```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+BSD-2-Clause. See [LICENSE](LICENSE).

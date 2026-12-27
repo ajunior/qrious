@@ -1,0 +1,165 @@
+# Builds QRious on FreeBSD, Linux, macOS and Windows, runs the payload parser
+# unit tests, checks QML with qmllint, and runs the offscreen smoke test
+# (tools/ci/smoke.sh) on Unix targets.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freebsd:
+    name: FreeBSD ${{ matrix.release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ["15.1"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build, test and smoke check
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          usesh: true
+          prepare: |
+            pkg install -y cmake ninja git qt6-base qt6-declarative zxing-cpp grim
+          run: |
+            set -e
+            freebsd-version
+            pkg query '%n %v' qt6-base qt6-declarative zxing-cpp
+            git config --global --add safe.directory "$PWD"
+            cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+            cmake --build build
+            ctest --test-dir build --output-on-failure
+            cmake --build build --target qrious_qmllint
+            sh tools/ci/smoke.sh build shots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-freebsd-${{ matrix.release }}
+          path: shots/
+          if-no-files-found: ignore
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.11.2
+          cache: true
+
+      - name: Install build and runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libgl1 libegl1 libxkbcommon0 libfontconfig1
+
+      - name: Configure and build
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: Test, lint and smoke check
+        run: |
+          ctest --test-dir build --output-on-failure
+          cmake --build build --target qrious_qmllint
+          sh tools/ci/smoke.sh build shots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-linux
+          path: shots/
+          if-no-files-found: ignore
+
+  macos:
+    name: macOS
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.11.2
+          cache: true
+
+      - name: Install Ninja
+        run: brew install ninja
+
+      - name: Configure and build
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: Test, lint and smoke check
+        run: |
+          ctest --test-dir build --output-on-failure
+          cmake --build build --target qrious_qmllint
+          sh tools/ci/smoke.sh build shots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-macos
+          path: shots/
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.11.2
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Configure and build
+        env:
+          CMAKE_PREFIX_PATH: ${{ env.QT_ROOT_DIR }}
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: Test and lint
+        run: |
+          ctest --test-dir build --output-on-failure
+          cmake --build build --target qrious_qmllint
