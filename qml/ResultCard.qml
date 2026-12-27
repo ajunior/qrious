@@ -375,7 +375,8 @@ Rectangle {
 
                     Text {
                         textFormat: Text.PlainText
-                        text: qsTr("SECURITY: %1").arg(String(root.result.security ?? "WPA"))
+                        text: qsTr("SECURITY: %1").arg(String(root.result.security ?? "WPA") === "Open"
+                                                  ? qsTr("Open") : String(root.result.security ?? "WPA"))
                         font.family: Theme.fontFamily
                         font.pixelSize: 10
                         font.weight: Font.DemiBold

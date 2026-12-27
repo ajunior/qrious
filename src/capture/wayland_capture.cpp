@@ -1,4 +1,4 @@
-#include "capture/wayland_capture.h"
+#include "wayland_capture.h"
 
 #include <QFile>
 #include <QProcess>

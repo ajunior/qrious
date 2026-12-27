@@ -1,4 +1,4 @@
-#include "capture/qt_capture.h"
+#include "qt_capture.h"
 
 #include <QCursor>
 #include <QGuiApplication>

@@ -10,13 +10,40 @@
 #include <QIcon>
 #include <QImage>
 #include <QQmlApplicationEngine>
+#include <QLocale>
+#include <QStandardPaths>
 #include <QTimer>
+#include <QTranslator>
 
 #include <freesbee/application.h>
 
 #include <iostream>
 
 namespace {
+
+// qrious_<locale>.qm from the build tree, the install prefix, or the data
+// directories (share/qrious/translations).
+void installTranslation(QCoreApplication &app)
+{
+    auto *translator = new QTranslator(&app);
+    QStringList dirs;
+#ifdef QRIOUS_BUILD_TRANSLATIONS
+    dirs.append(QStringLiteral(QRIOUS_BUILD_TRANSLATIONS));
+#endif
+#ifdef QRIOUS_INSTALL_TRANSLATIONS
+    dirs.append(QStringLiteral(QRIOUS_INSTALL_TRANSLATIONS));
+#endif
+    dirs.append(QStandardPaths::locateAll(QStandardPaths::GenericDataLocation,
+                                          QStringLiteral("qrious/translations"),
+                                          QStandardPaths::LocateDirectory));
+    for (const QString &dir : std::as_const(dirs)) {
+        if (translator->load(QLocale::system(), QStringLiteral("qrious"), QStringLiteral("_"), dir)) {
+            app.installTranslator(translator);
+            return;
+        }
+    }
+    delete translator;
+}
 
 int printDetections(const QList<qrious::QrDetection> &detections)
 {
@@ -36,6 +63,7 @@ int main(int argc, char *argv[])
     app.setApplicationName(QStringLiteral("qrious"));
     app.setApplicationVersion(QStringLiteral(QRIOUS_VERSION));
     app.setOrganizationDomain(QStringLiteral("freesbee.dev"));
+    installTranslation(app);
     // Matches qrious.desktop so Freesbee's shell ties windows to the app.
     app.setDesktopFileName(QStringLiteral("qrious"));
     app.setWindowIcon(QIcon(QStringLiteral(":/qt/qml/Qrious/assets/icons/qrious.svg")));

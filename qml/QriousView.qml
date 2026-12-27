@@ -80,7 +80,7 @@ Item {
 
             Button {
                 Layout.fillWidth: true
-                Layout.preferredWidth: 3
+                Layout.preferredWidth: 1
                 text: qsTr("Scan Screen")
                 iconName: Icons.scan
                 variant: Button.Variant.Filled
@@ -91,7 +91,7 @@ Item {
 
             Button {
                 Layout.fillWidth: true
-                Layout.preferredWidth: 2
+                Layout.preferredWidth: 1
                 text: qsTr("Select Region")
                 iconName: Icons.selection
                 variant: Button.Variant.Neutral

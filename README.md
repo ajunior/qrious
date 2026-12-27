@@ -41,7 +41,9 @@ qrious/
 │   ├── decoder/            # zxing-cpp wrapper
 │   └── capture/            # screen capture backends (Wayland, X11/Windows, macOS)
 ├── qml/                    # Freesbee.UI views
+├── translations/           # pt_BR translation (Qt Linguist)
 ├── tools/ci/               # offscreen smoke test run by CI
+├── docs/help/              # offline help pages (en, pt_BR) for F1 on Freesbee
 ├── docs/screenshots/       # screenshots for the README
 └── tests/                  # unit tests and QR fixture for the parser/CLI
 ```
@@ -53,8 +55,10 @@ Qt 6.5+, CMake 3.21+, Ninja and a C++17 compiler.
 On FreeBSD:
 
 ```sh
-pkg install cmake ninja git qt6-base qt6-declarative zxing-cpp grim
+pkg install cmake ninja git qt6-base qt6-declarative qt6-tools zxing-cpp grim
 ```
+
+`qt6-tools` builds the translations; without it QRious builds in English only.
 
 CMake uses a system `zxing-cpp` if installed and fetches it with FetchContent
 otherwise. `FreesbeeUI` (and Mahina) are fetched automatically as well; pass
@@ -96,6 +100,9 @@ saves the window as a PNG and exits, just like other Freesbee apps:
 ```sh
 QT_QPA_PLATFORM=offscreen FREESBEE_SCREENSHOT=shots ./build/qrious
 ```
+
+QRious follows the system language; Brazilian Portuguese is translated. On
+Freesbee, **F1** opens its help page in the Help app.
 
 ## Changelog
 

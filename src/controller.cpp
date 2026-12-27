@@ -235,7 +235,10 @@ QVariantMap Controller::buildResultMap(const QImage &sourceImage, const QRect &r
     QVariantMap map;
     map.insert(QStringLiteral("kind"), kindToString(parsed.kind));
     map.insert(QStringLiteral("raw"), QString::fromStdString(parsed.raw));
-    map.insert(QStringLiteral("title"), QString::fromStdString(parsed.title));
+    QString title = QString::fromStdString(parsed.title);
+    if (title.isEmpty())
+        title = parsed.kind == PayloadKind::VCard ? tr("Contact") : tr("Empty");
+    map.insert(QStringLiteral("title"), title);
     map.insert(QStringLiteral("subtitle"), QString::fromStdString(parsed.subtitle));
     map.insert(QStringLiteral("format"), format.isEmpty() ? QStringLiteral("QR Code") : format);
 
@@ -270,6 +273,9 @@ QVariantMap Controller::buildResultMap(const QImage &sourceImage, const QRect &r
         map.insert(QStringLiteral("security"), QString::fromStdString(parsed.wifi.security));
         map.insert(QStringLiteral("password"), QString::fromStdString(parsed.wifi.password));
         map.insert(QStringLiteral("hidden"), parsed.wifi.hidden);
+        map.insert(QStringLiteral("subtitle"), QStringLiteral("%1 (%2)").arg(
+            QString::fromStdString(parsed.wifi.ssid),
+            parsed.wifi.security == "Open" ? tr("Open") : QString::fromStdString(parsed.wifi.security)));
         break;
     case PayloadKind::Email:
         map.insert(QStringLiteral("address"), QString::fromStdString(parsed.email.address));

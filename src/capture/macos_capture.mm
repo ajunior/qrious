@@ -1,4 +1,4 @@
-#include "capture/macos_capture.h"
+#include "macos_capture.h"
 
 #include <CoreGraphics/CoreGraphics.h>
 

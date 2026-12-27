@@ -142,7 +142,12 @@ qt_add_qml_module(qrious
 )
 
 target_include_directories(qrious PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_compile_definitions(qrious PRIVATE QRIOUS_VERSION="${PROJECT_VERSION}")
+include(GNUInstallDirs)
+target_compile_definitions(qrious PRIVATE
+    QRIOUS_VERSION="${PROJECT_VERSION}"
+    QRIOUS_BUILD_TRANSLATIONS="${CMAKE_BINARY_DIR}/translations"
+    QRIOUS_INSTALL_TRANSLATIONS="${CMAKE_INSTALL_FULL_DATADIR}/qrious/translations"
+)
 target_link_libraries(qrious PRIVATE
     Qt6::Core
     Qt6::Gui
@@ -165,8 +170,9 @@ if(APPLE)
     )
 endif()
 
+add_subdirectory(translations)
+
 # ---------------------------------------------------------------- Install
-include(GNUInstallDirs)
 install(TARGETS qrious
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     BUNDLE  DESTINATION .
@@ -179,4 +185,7 @@ if(UNIX AND NOT APPLE)
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
     install(FILES assets/icons/qrious-symbolic.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/symbolic/apps)
+    # Offline help for F1, read by Freesbee's Help app (freesbee-help).
+    install(DIRECTORY docs/help/
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/freesbee/help)
 endif()

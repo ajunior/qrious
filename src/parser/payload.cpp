@@ -372,7 +372,7 @@ bool parseVCard(std::string_view trimmed, ParsedPayload &result)
 
     result.kind = PayloadKind::VCard;
     result.vcard = std::move(card);
-    result.title = !result.vcard.fullName.empty() ? result.vcard.fullName : "Contact";
+    result.title = result.vcard.fullName;  // empty: the app says "Contact"
     result.subtitle = !result.vcard.organization.empty() ? result.vcard.organization
                     : (!result.vcard.email.empty() ? result.vcard.email : result.vcard.phone);
     return true;
@@ -406,8 +406,7 @@ ParsedPayload parsePayload(std::string_view raw)
 
     const auto trimmed = trim(raw);
     if (trimmed.empty()) {
-        result.kind = PayloadKind::Text;
-        result.title = "Empty";
+        result.kind = PayloadKind::Text;  // empty title: the app says "Empty"
         return result;
     }
 

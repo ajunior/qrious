@@ -59,7 +59,8 @@ struct VCardData {
 struct ParsedPayload {
     PayloadKind kind = PayloadKind::Text;
     std::string raw;
-    std::string title;      // Primary heading shown on the card / chip
+    std::string title;      // Primary heading shown on the card / chip; empty
+                            // for a nameless contact or an empty payload
     std::string subtitle;   // Secondary line shown in multi-result lists
 
     LinkData link;

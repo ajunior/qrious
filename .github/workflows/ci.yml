@@ -35,7 +35,7 @@ jobs:
           release: ${{ matrix.release }}
           usesh: true
           prepare: |
-            pkg install -y cmake ninja git qt6-base qt6-declarative zxing-cpp grim
+            pkg install -y cmake ninja git qt6-base qt6-declarative qt6-tools zxing-cpp grim
           run: |
             set -e
             freebsd-version
