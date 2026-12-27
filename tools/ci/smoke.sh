@@ -8,10 +8,12 @@ set -eu
 build=${1:-build}
 shots=${2:-shots}
 
-if [ -x "$build/qrious" ]; then
-    bin="$build/qrious"
-elif [ -x "$build/qrious.app/Contents/MacOS/qrious" ]; then
+# The macOS bundle first, and only a file: macOS ignores case, so
+# "$build/qrious" also matches the QML module's "$build/Qrious/" folder.
+if [ -f "$build/qrious.app/Contents/MacOS/qrious" ]; then
     bin="$build/qrious.app/Contents/MacOS/qrious"
+elif [ -f "$build/qrious" ] && [ -x "$build/qrious" ]; then
+    bin="$build/qrious"
 else
     echo "FAIL: qrious executable not found in $build"
     exit 1
