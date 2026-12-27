@@ -27,3 +27,7 @@ to an existing feature), **Fix** (bug fix), **Break** (breaking change), **Docs*
   (universal DMG, signed and notarized)
 - **New** Brazilian Portuguese translation, and an offline help page (English
   and Portuguese) that **F1** opens in Freesbee's Help app
+- **Docs** SECURITY.md with private vulnerability reporting, CONTRIBUTING.md,
+  and build provenance attestations on release files (`gh attestation
+  verify`); CodeQL and OpenSSF Scorecard check every push, and the GitHub
+  Actions are pinned by commit

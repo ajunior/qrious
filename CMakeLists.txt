@@ -10,6 +10,15 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(CTest)
 
+# Compiler warnings on QRious's own code (not on Freesbee, Mahina or ZXing).
+function(qrious_warnings target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra)
+    endif()
+endfunction()
+
 # ---------------------------------------------------------------- Pure C++17 payload parser
 # Kept free of Qt dependencies so it compiles and tests fast anywhere.
 add_library(qrious_parser STATIC
@@ -17,10 +26,12 @@ add_library(qrious_parser STATIC
     src/parser/payload.cpp
 )
 target_include_directories(qrious_parser PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+qrious_warnings(qrious_parser)
 
 if(BUILD_TESTING)
     add_executable(test_payload tests/test_payload.cpp)
     target_link_libraries(test_payload PRIVATE qrious_parser)
+    qrious_warnings(test_payload)
     add_test(NAME payload_parser COMMAND test_payload)
 endif()
 
@@ -152,6 +163,7 @@ qt_add_qml_module(qrious
 )
 
 target_include_directories(qrious PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+qrious_warnings(qrious)
 include(GNUInstallDirs)
 target_compile_definitions(qrious PRIVATE
     QRIOUS_VERSION="${PROJECT_VERSION}"

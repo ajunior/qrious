@@ -1,0 +1,11 @@
+# Keeps the pinned GitHub Actions up to date: a monthly pull request moves
+# each pin (and its version comment) to the action's latest release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

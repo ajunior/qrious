@@ -1,5 +1,8 @@
 # QRious
 
+[![CI](https://github.com/ajunior/qrious/actions/workflows/ci.yml/badge.svg)](https://github.com/ajunior/qrious/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ajunior/qrious/badge)](https://scorecard.dev/viewer/?uri=github.com/ajunior/qrious)
+
 > Read QR codes on your screen, without reaching for your phone.
 
 Have you ever been in a situation where a website, document or presentation
@@ -115,6 +118,27 @@ release with their SHA-256 checksums. The macOS DMG is signed and notarized
 when the repository has the signing secrets; see
 [packaging/macos/SIGNING.md](packaging/macos/SIGNING.md). On FreeBSD, build
 from source as above.
+
+Each release also carries a build provenance attestation, so you can check
+that a file came from this repository's release workflow:
+
+```sh
+gh attestation verify qrious-0.45.0-x86_64.AppImage --repo ajunior/qrious
+```
+
+## Security
+
+Please do not report security problems in public issues: use GitHub's private
+reporting ([Report a vulnerability](https://github.com/ajunior/qrious/security/advisories/new)).
+See [SECURITY.md](SECURITY.md) for what QRious protects against.
+
+Every push is checked by [CodeQL](.github/workflows/codeql.yml) and
+[OpenSSF Scorecard](.github/workflows/scorecard.yml), and the pinned GitHub
+Actions are kept up to date by Dependabot.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Changelog
 
