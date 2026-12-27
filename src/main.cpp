@@ -6,6 +6,7 @@
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCoreApplication>
+#include <QFile>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QImage>
@@ -21,15 +22,38 @@
 
 namespace {
 
-// qrious_<locale>.qm from the build tree, the install prefix, or the data
-// directories (share/qrious/translations).
+// Where a packaged QRious carries its .qm files, next to the program: in the
+// macOS bundle's Resources, beside qrious.exe, or under the AppImage's
+// usr/share (packaging/).
+QString bundledTranslationsDir()
+{
+    const QString appDir = QCoreApplication::applicationDirPath();
+#if defined(Q_OS_MACOS)
+    return appDir + QStringLiteral("/../Resources/translations");
+#elif defined(Q_OS_WIN)
+    return appDir + QStringLiteral("/translations");
+#else
+    return appDir + QStringLiteral("/../share/qrious/translations");
+#endif
+}
+
+// qrious_<locale>.qm from the build tree, the package, the install prefix,
+// or the data directories (share/qrious/translations).
 void installTranslation(QCoreApplication &app)
 {
+#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
+    // FreesbeeUI's own strings ship in the same folder; it looks there when
+    // told to (FREESBEE_TRANSLATIONS). On Linux it finds share/freesbee/ by
+    // itself.
+    if (!qEnvironmentVariableIsSet("FREESBEE_TRANSLATIONS"))
+        qputenv("FREESBEE_TRANSLATIONS", QFile::encodeName(bundledTranslationsDir()));
+#endif
     auto *translator = new QTranslator(&app);
     QStringList dirs;
 #ifdef QRIOUS_BUILD_TRANSLATIONS
     dirs.append(QStringLiteral(QRIOUS_BUILD_TRANSLATIONS));
 #endif
+    dirs.append(bundledTranslationsDir());
 #ifdef QRIOUS_INSTALL_TRANSLATIONS
     dirs.append(QStringLiteral(QRIOUS_INSTALL_TRANSLATIONS));
 #endif

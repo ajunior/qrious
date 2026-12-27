@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+          "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!--
+    Entitlements for the hardened runtime, which Developer ID signing and
+    notarization require. Almost empty on purpose: QRious is not sandboxed,
+    and screen capture through ScreenCaptureKit needs no entitlement (the
+    Screen Recording permission is the user's to give in System Settings).
+
+    allow-jit is the exception: the QML engine compiles hot bindings at run
+    time into MAP_JIT memory, which the hardened runtime denies without it.
+  -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+</dict>
+</plist>

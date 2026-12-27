@@ -23,5 +23,7 @@ to an existing feature), **Fix** (bug fix), **Break** (breaking change), **Docs*
 - **New** Screen capture backends for Wayland (`grim` on wlroots/Freesbee and
   `xdg-desktop-portal` on GNOME/KDE), X11, Windows and macOS 14+
   (ScreenCaptureKit), built with `Freesbee.UI` (Qt 6 + Mahina) and `zxing-cpp`
+- **New** Release builds for Linux (AppImage), Windows (zip) and macOS
+  (universal DMG, signed and notarized)
 - **New** Brazilian Portuguese translation, and an offline help page (English
   and Portuguese) that **F1** opens in Freesbee's Help app

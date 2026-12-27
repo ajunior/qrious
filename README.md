@@ -42,6 +42,7 @@ qrious/
 │   └── capture/            # screen capture backends (Wayland, X11/Windows, macOS)
 ├── qml/                    # Freesbee.UI views
 ├── translations/           # pt_BR translation (Qt Linguist)
+├── packaging/              # release packaging: AppImage, Windows zip, signed macOS DMG
 ├── tools/ci/               # offscreen smoke test run by CI
 ├── docs/help/              # offline help pages (en, pt_BR) for F1 on Freesbee
 ├── docs/screenshots/       # screenshots for the README
@@ -104,6 +105,16 @@ QT_QPA_PLATFORM=offscreen FREESBEE_SCREENSHOT=shots ./build/qrious
 
 QRious follows the system language; Brazilian Portuguese is translated. On
 Freesbee, **F1** opens its help page in the Help app.
+
+## Releases
+
+Every version tag (`vX.Y.Z`) runs `.github/workflows/release.yml`, which builds
+an AppImage for Linux, a zip for Windows and a universal DMG for macOS (Apple
+silicon and Intel), checks that each one starts, and attaches them to a draft
+release with their SHA-256 checksums. The macOS DMG is signed and notarized
+when the repository has the signing secrets; see
+[packaging/macos/SIGNING.md](packaging/macos/SIGNING.md). On FreeBSD, build
+from source as above.
 
 ## Changelog
 

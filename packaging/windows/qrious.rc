@@ -1,0 +1,2 @@
+// The icon for qrious.exe (Explorer, the taskbar, the Start menu).
+IDI_ICON1 ICON "../../assets/icons/qrious.ico"

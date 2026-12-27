@@ -107,15 +107,21 @@ elseif(UNIX)
     )
 endif()
 
+if(WIN32)
+    # The icon Explorer and the taskbar show for qrious.exe.
+    list(APPEND QRIOUS_SOURCES packaging/windows/qrious.rc)
+endif()
+
 qt_add_executable(qrious ${QRIOUS_SOURCES})
 
 if(WIN32)
     set_target_properties(qrious PROPERTIES WIN32_EXECUTABLE TRUE)
 elseif(APPLE)
+    # packaging/macos/Info.plist.in holds the bundle's keys (identifier,
+    # icon, minimum macOS); package.sh adds the icon and the signature.
     set_target_properties(qrious PROPERTIES
         MACOSX_BUNDLE TRUE
-        MACOSX_BUNDLE_BUNDLE_NAME "QRious"
-        MACOSX_BUNDLE_GUI_IDENTIFIER "dev.freesbee.qrious"
+        MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/Info.plist.in
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
     )

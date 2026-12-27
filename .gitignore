@@ -8,3 +8,5 @@ CMakeUserPresets.json
 *.user
 .DS_Store
 Thumbs.db
+dist/
+AppDir/

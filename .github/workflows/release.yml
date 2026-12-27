@@ -1,0 +1,247 @@
+name: Release
+
+# Builds QRious for Linux (AppImage), Windows (zip) and macOS (DMG, signed and
+# notarized when the secrets are set) on every version tag (v0.45.0, …), and
+# attaches them to a draft release. Can also be run by hand, without the
+# release step. Modelled on qub's release.yml.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The Qt ci.yml builds with: a release should ship on what CI checked.
+  QT_VERSION: '6.11.2'
+
+jobs:
+
+# ── Linux: AppImage ───────────────────────────────────────────────────────────
+# 22.04 rather than ubuntu-latest: an AppImage inherits the glibc of the
+# machine that built it, so the oldest supported image runs on the most
+# distributions.
+  build-linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The X11 and GL libraries linuxdeploy's Qt plugin bundles with the xcb
+      # platform, so the AppImage runs on X11 as well as Wayland.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            libgl1-mesa-dev libegl1 libfontconfig1 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
+
+      - name: Install Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+      - name: Package AppImage
+        run: bash packaging/linux/build-appimage.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qrious-linux-appimage
+          path: dist/qrious-*.AppImage
+          if-no-files-found: error
+
+# ── Windows: zip ──────────────────────────────────────────────────────────────
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          cache: true
+          # Qt moved its Windows metadata at 6.11 and aqtinstall 3.3.0 still
+          # asks for the old path (as in ci.yml); drop once 3.4.0 is on PyPI.
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@16db45a'
+
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+      - name: Package zip
+        shell: pwsh
+        run: packaging\windows\deploy.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qrious-windows-zip
+          path: dist/qrious-*-windows-x64.zip
+          if-no-files-found: error
+
+# ── macOS: DMG ────────────────────────────────────────────────────────────────
+  build-macos:
+    runs-on: macos-latest
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+
+      # Universal: one DMG for Apple silicon and Intel Macs. Qt's macOS
+      # binaries are universal already; zxing-cpp, FreesbeeUI and Mahina are
+      # built here for both.
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+      # Signing is opt-in through repository secrets, and every step below
+      # does nothing without them: a fork or a checkout without secrets still
+      # gets an ad-hoc signed DMG. packaging/macos/SIGNING.md lists the six
+      # secrets and where each comes from.
+      - name: Import signing certificate
+        env:
+          CERT_P12:      ${{ secrets.MACOS_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          if [ -z "$CERT_P12" ]; then
+            echo "No MACOS_CERT_P12 secret: the DMG will be signed ad-hoc."
+            exit 0
+          fi
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          printf '%s' "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" \
+              -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          # A .p12 exported without the chain leaves codesign unable to reach
+          # Apple's root; fetching the intermediate removes that dependency.
+          curl -fsSL -o "$RUNNER_TEMP/DeveloperIDG2CA.cer" \
+              https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
+          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$KEYCHAIN" || true
+          rm -f "$RUNNER_TEMP/DeveloperIDG2CA.cer"
+          # Without this codesign waits on a GUI prompt no one answers.
+          security set-key-partition-list -S apple-tool:,apple: \
+              -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychain -d user -s "$KEYCHAIN" login.keychain-db
+
+      - name: Package DMG
+        env:
+          DEVELOPER_ID:   ${{ secrets.MACOS_DEVELOPER_ID }}
+          NOTARY_KEY_B64: ${{ secrets.MACOS_NOTARY_KEY }}
+          NOTARY_KEY_ID:  ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          NOTARY_ISSUER:  ${{ secrets.MACOS_NOTARY_ISSUER }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/notary.p8"' EXIT
+          if [ -n "$NOTARY_KEY_B64" ]; then
+            printf '%s' "$NOTARY_KEY_B64" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+            export NOTARY_KEY="$RUNNER_TEMP/notary.p8"
+          fi
+          bash packaging/macos/package.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qrious-macos-dmg
+          path: dist/qrious-*.dmg
+          if-no-files-found: error
+
+# ── Release: attach everything to the tag ─────────────────────────────────────
+  release:
+    needs: [build-linux, build-windows, build-macos]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
+
+    steps:
+      # Only for CHANGELOG.md, read for the notes. Before the download:
+      # checkout cleans the workspace and would take the artifacts with it.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      # Written from inside the directory, so each line names the file alone,
+      # the form `sha256sum -c` expects.
+      - name: Checksums
+        working-directory: artifacts
+        run: |
+          sha256sum qrious-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # The notes are this version's CHANGELOG section ("## 0.45.0 — …"); a
+      # release candidate (v0.45.1-rc.1) reads the section of the version it
+      # leads to. Without either, a pointer to the file.
+      - name: Release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for want in "$version" "${version%%-*}"; do
+            awk -v hdr="## $want" '
+              index($0, hdr) == 1 && (length($0) == length(hdr) || substr($0, length(hdr) + 1, 1) == " ") { inside = 1; next }
+              /^## / { if (inside) exit }
+              inside { print }
+            ' CHANGELOG.md > notes.md
+            [ -s notes.md ] && break
+          done
+          if [ ! -s notes.md ]; then
+            printf 'See [CHANGELOG.md](https://github.com/%s/blob/main/CHANGELOG.md).\n' \
+              "$GITHUB_REPOSITORY" > notes.md
+          fi
+          cat >> notes.md <<'EOF'
+
+          ### Verify your download
+
+          ```sh
+          sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux
+          shasum -a 256 -c SHA256SUMS.txt --ignore-missing    # macOS
+          ```
+          EOF
+          cat notes.md
+
+      # A draft, to look over before publishing; a tag with a suffix
+      # (v0.45.1-rc.1) becomes a pre-release.
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          draft: true
+          body_path: notes.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
