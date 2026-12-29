@@ -35,6 +35,23 @@ if(BUILD_TESTING)
     add_test(NAME payload_parser COMMAND test_payload)
 endif()
 
+# A libFuzzer target for the parser (fuzz/), with AddressSanitizer and
+# UndefinedBehaviorSanitizer. Needs Clang. CI fuzzes through ClusterFuzzLite,
+# which builds with .clusterfuzzlite/build.sh instead.
+option(QRIOUS_BUILD_FUZZERS "Build the parser fuzzer (Clang only)" OFF)
+if(QRIOUS_BUILD_FUZZERS)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        message(FATAL_ERROR "QRIOUS_BUILD_FUZZERS needs Clang (libFuzzer)")
+    endif()
+    # Its own copy of the parser, so the instrumentation stays out of
+    # qrious_parser and test_payload.
+    add_executable(fuzz_payload fuzz/fuzz_payload.cpp src/parser/payload.cpp)
+    target_include_directories(fuzz_payload PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_options(fuzz_payload PRIVATE -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all)
+    target_link_options(fuzz_payload PRIVATE -fsanitize=fuzzer,address,undefined)
+    qrious_warnings(fuzz_payload)
+endif()
+
 option(QRIOUS_BUILD_APP "Build the Qt 6 desktop application" ON)
 if(NOT QRIOUS_BUILD_APP)
     return()
