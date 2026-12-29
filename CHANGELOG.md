@@ -5,6 +5,14 @@ All notable changes to QRious are documented here.
 Entry prefixes: **New** (new feature or platform support), **Feat** (improvement
 to an existing feature), **Fix** (bug fix), **Break** (breaking change), **Docs**.
 
+## Unreleased
+
+- **Feat** Each release carries its signed build provenance as a file,
+  `qrious-<version>.intoto.jsonl`, for checking downloads offline
+- **Feat** The payload parser is fuzzed (libFuzzer, with AddressSanitizer and
+  UndefinedBehaviorSanitizer) on every pull request and weekly, through
+  ClusterFuzzLite; `-DQRIOUS_BUILD_FUZZERS=ON` builds the fuzzer locally
+
 ## 0.45.0 — First public release
 
 - **New** Whole-screen QR code scanning (**Scan Screen** / `Space`): decodes a
